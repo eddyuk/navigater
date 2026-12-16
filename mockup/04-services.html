@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services — NaviGater</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">N</div><div class="name">NaviGater</div></div>
+    <nav>
+      <a href="03-dashboard.html">▦ Dashboard</a>
+      <a class="active" href="04-services.html">⇄ Services</a>
+      <a href="05-api-keys.html">⚿ API Keys</a>
+      <a href="06-settings.html">⚙ Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1 style="font-size:22px">Services</h1>
+        <p class="sub">Register local HTTP services to expose through the gateway.</p>
+      </div>
+      <button class="btn btn-primary">+ Add Service</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Target URL</th><th>Description</th><th>Enabled</th><th>Gateway</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">ollama</td>
+            <td class="mono muted">http://192.168.1.20:11434</td>
+            <td class="muted">Local LLM server</td>
+            <td><span class="toggle on"></span></td>
+            <td class="mono muted">/g/ollama</td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Edit</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">open-webui</td>
+            <td class="mono muted">http://192.168.1.21:3000</td>
+            <td class="muted">Chat UI</td>
+            <td><span class="toggle on"></span></td>
+            <td class="mono muted">/g/open-webui</td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Edit</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td class="mono">home-assistant</td>
+            <td class="mono muted">http://192.168.1.30:8123</td>
+            <td class="muted">Smart home</td>
+            <td><span class="toggle"></span></td>
+            <td class="mono muted">/g/home-assistant</td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Edit</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Add Service</h2>
+      <form onsubmit="return false">
+        <div class="form-grid">
+          <div class="field">
+            <label for="svc-name">Service Name</label>
+            <input id="svc-name" type="text" placeholder="myapi (unique, URL-safe)">
+          </div>
+          <div class="field">
+            <label for="svc-target">Target URL</label>
+            <input id="svc-target" type="url" placeholder="http://192.168.1.20:11434">
+          </div>
+        </div>
+        <div class="field">
+          <label for="svc-desc">Description</label>
+          <input id="svc-desc" type="text" placeholder="Optional notes about this service">
+        </div>
+        <div class="field" style="display:flex;align-items:center;gap:10px">
+          <span class="toggle on"></span>
+          <span class="muted" style="font-size:13.5px">Enabled</span>
+        </div>
+        <button class="btn btn-primary">Save Service</button>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

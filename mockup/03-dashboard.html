@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — NaviGater</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">N</div><div class="name">NaviGater</div></div>
+    <nav>
+      <a class="active" href="03-dashboard.html">▦ Dashboard</a>
+      <a href="04-services.html">⇄ Services</a>
+      <a href="05-api-keys.html">⚿ API Keys</a>
+      <a href="06-settings.html">⚙ Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <div class="user"><span>admin</span><div class="avatar">A</div></div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="label">Registered Services</div><div class="value">3</div></div>
+      <div class="stat"><div class="label">Active Keys</div><div class="value">5</div></div>
+      <div class="stat"><div class="label">Requests Today</div><div class="value">1,284</div></div>
+      <div class="stat"><div class="label">Failed Requests</div><div class="value warn">7</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Registered Services</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Target URL</th><th>Status</th><th>Gateway</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">ollama</td>
+            <td class="mono muted">http://192.168.1.20:11434</td>
+            <td><span class="badge badge-green">Enabled</span></td>
+            <td class="mono muted">/g/ollama</td>
+          </tr>
+          <tr>
+            <td class="mono">open-webui</td>
+            <td class="mono muted">http://192.168.1.21:3000</td>
+            <td><span class="badge badge-green">Enabled</span></td>
+            <td class="mono muted">/g/open-webui</td>
+          </tr>
+          <tr>
+            <td class="mono">home-assistant</td>
+            <td class="mono muted">http://192.168.1.30:8123</td>
+            <td><span class="badge badge-gray">Disabled</span></td>
+            <td class="mono muted">/g/home-assistant</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

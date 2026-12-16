@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup — NaviGater</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div class="name">NaviGater</div>
+    </div>
+    <h1>Create your administrator account</h1>
+    <p class="sub">Welcome! No administrator exists yet.<br>This one-time setup secures your gateway.</p>
+    <form onsubmit="return false">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••••" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="confirm">Confirm Password</label>
+        <input id="confirm" type="password" placeholder="••••••••••" autocomplete="new-password">
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:6px">Create Administrator</button>
+    </form>
+    <p class="auth-foot">After setup, /setup becomes unavailable. You will be redirected to sign in.</p>
+  </div>
+</div>
+</body>
+</html>

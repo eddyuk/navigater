@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — NaviGater</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div class="name">NaviGater</div>
+    </div>
+    <h1>Sign in</h1>
+    <p class="sub">Authenticate to manage your gateway.</p>
+    <form onsubmit="return false">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:6px">Sign in</button>
+    </form>
+    <p class="auth-links">Successful sign-in redirects to the <a href="03-dashboard.html">dashboard</a>.</p>
+  </div>
+</div>
+</body>
+</html>

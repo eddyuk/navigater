@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Keys — NaviGater</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">N</div><div class="name">NaviGater</div></div>
+    <nav>
+      <a href="03-dashboard.html">▦ Dashboard</a>
+      <a href="04-services.html">⇄ Services</a>
+      <a class="active" href="05-api-keys.html">⚿ API Keys</a>
+      <a href="06-settings.html">⚙ Settings</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1 style="font-size:22px">API Keys</h1>
+        <p class="sub">Keys belong to a service. Format: <span class="mono">ng-ak-xxxxxxxxxxxxxxxx</span></p>
+      </div>
+      <button class="btn btn-primary">+ Create Key</button>
+    </div>
+
+    <div class="note">Keys are stored <strong>hashed only</strong> — copy the full key once, at creation time. It cannot be shown again.</div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <label class="muted" style="font-size:13px" for="svc-filter">Service:</label>
+        <select id="svc-filter" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px">
+          <option>All services</option>
+          <option>ollama</option>
+          <option>open-webui</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Key</th><th>Service</th><th>Created</th><th>Expires</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Production</td>
+            <td class="mono muted">ng-ak-••••••••••••••••</td>
+            <td class="mono">ollama</td>
+            <td class="muted">2026-11-02</td>
+            <td class="muted">Never</td>
+            <td><span class="badge badge-green">Enabled</span></td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Rotate</button>
+              <button class="btn btn-ghost btn-sm">Disable</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>Development</td>
+            <td class="mono muted">ng-ak-••••••••••••••••</td>
+            <td class="mono">ollama</td>
+            <td class="muted">2026-11-15</td>
+            <td class="muted">2027-05-15</td>
+            <td><span class="badge badge-green">Enabled</span></td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Rotate</button>
+              <button class="btn btn-ghost btn-sm">Disable</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>CI/CD</td>
+            <td class="mono muted">ng-ak-••••••••••••••••</td>
+            <td class="mono">open-webui</td>
+            <td class="muted">2026-12-01</td>
+            <td class="muted">2026-12-31</td>
+            <td><span class="badge badge-gray">Disabled</span></td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Rotate</button>
+              <button class="btn btn-ghost btn-sm">Enable</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>Mobile App</td>
+            <td class="mono muted">ng-ak-••••••••••••••••</td>
+            <td class="mono">home-assistant</td>
+            <td class="muted">2026-12-10</td>
+            <td class="muted">Never</td>
+            <td><span class="badge badge-green">Enabled</span></td>
+            <td class="actions">
+              <button class="btn btn-ghost btn-sm">Rotate</button>
+              <button class="btn btn-ghost btn-sm">Disable</button>
+              <button class="btn btn-danger-ghost btn-sm">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Create Key</h2>
+      <form onsubmit="return false">
+        <div class="form-grid">
+          <div class="field">
+            <label for="key-name">Name</label>
+            <input id="key-name" type="text" placeholder="e.g. Production">
+          </div>
+          <div class="field">
+            <label for="key-svc">Service</label>
+            <select id="key-svc" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14.5px">
+              <option>ollama</option>
+              <option>open-webui</option>
+              <option>home-assistant</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="key-exp">Expiration (optional)</label>
+          <input id="key-exp" type="date">
+        </div>
+        <button class="btn btn-primary">Generate Key</button>
+        <p class="muted" style="font-size:12.5px;margin-top:10px">The plaintext key is shown once, immediately after creation.</p>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NaviGater — UI Mockups</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap { max-width: 760px; margin: 60px auto; padding: 0 24px; }
+  .wrap h1 { font-size: 26px; margin-bottom: 6px; }
+  .wrap p.sub { color: var(--muted); margin-bottom: 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .tile {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 22px; text-decoration: none; color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .tile:hover { border-color: var(--indigo); box-shadow: 0 6px 18px rgba(79,70,229,.10); }
+  .tile .num { color: var(--indigo); font-weight: 700; font-size: 13px; }
+  .tile .title { font-size: 17px; font-weight: 600; margin: 6px 0 4px; }
+  .tile .desc { color: var(--muted); font-size: 13.5px; }
+  .route { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand" style="justify-content:flex-start;margin-bottom:8px">
+    <div class="logo">N</div><div class="name">NaviGater</div>
+  </div>
+  <h1>UI Mockups</h1>
+  <p class="sub">Six views from the Product Specification v1 (<span class="mono">rfp.md</span>). Click a screen to open it.</p>
+  <div class="grid">
+    <a class="tile" href="01-setup.html"><div class="num">01</div><div class="title">Setup</div><div class="desc">One-time admin creation; route disappears afterwards.</div><div class="route">/setup</div></a>
+    <a class="tile" href="02-login.html"><div class="num">02</div><div class="title">Login</div><div class="desc">Session-based sign-in, redirects to dashboard.</div><div class="route">/login</div></a>
+    <a class="tile" href="03-dashboard.html"><div class="num">03</div><div class="title">Dashboard</div><div class="desc">Counters: services, active keys, requests today, failed requests.</div><div class="route">/manage</div></a>
+    <a class="tile" href="04-services.html"><div class="num">04</div><div class="title">Services</div><div class="desc">Register services; unique URL-safe names, enable toggle.</div><div class="route">/manage/services</div></a>
+    <a class="tile" href="05-api-keys.html"><div class="num">05</div><div class="title">API Keys</div><div class="desc">Create / enable / disable / delete / rotate; hashed storage.</div><div class="route">/manage/keys</div></a>
+    <a class="tile" href="06-settings.html"><div class="num">06</div><div class="title">Settings</div><div class="desc">Instance name, public URL, change password.</div><div class="route">/manage/settings</div></a>
+  </div>
+</div>
+</body>
+</html>
