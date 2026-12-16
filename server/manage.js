@@ -158,6 +158,17 @@ function manageRouter() {
     res.json({ ok: true });
   });
 
+  // ---------- Gateway request logs ----------
+  r.get('/requests', (req, res) => {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+    const rows = db.prepare(`
+      SELECT l.id, l.service_id, s.name AS service_name, l.method, l.path, l.status, l.ok, l.latency_ms, l.created_at
+      FROM request_logs l LEFT JOIN services s ON s.id = l.service_id
+      ORDER BY l.id DESC LIMIT ?
+    `).all(limit);
+    res.json(rows.map((row) => ({ ...row, ok: Boolean(row.ok) })));
+  });
+
   // ---------- Settings ----------
   r.get('/settings', (req, res) => {
     res.json({

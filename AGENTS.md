@@ -22,6 +22,7 @@
 - CSRF is double-submit: session holds a token, mutating `/api/manage` calls require the `X-CSRF-Token` header.
 - Proxy path rewrite: `/g/<service>/rest` → `<target>/rest` (first segment stripped) via `pathRewrite` in `server/gateway.js`.
 - Frontend has no router library: `App.jsx` switches views on `/api/auth/status` (`initialized` → Setup, unauthenticated → Login, else admin shell).
+- Gateway request logs live in `request_logs`; surfaced via `GET /api/manage/requests` and the UI "Requests" page (auto-refreshes). Auth 401s are intentionally not logged.
 - `web/` uses plain CSS (`web/src/styles.css`), not Tailwind — deliberate to keep deps minimal.
 
 ## Product in one line

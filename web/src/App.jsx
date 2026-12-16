@@ -6,11 +6,13 @@ import Dashboard from './pages/Dashboard.jsx';
 import Services from './pages/Services.jsx';
 import Keys from './pages/Keys.jsx';
 import SettingsPage from './pages/Settings.jsx';
+import Requests from './pages/Requests.jsx';
 
 const TITLES = {
   dashboard: 'Dashboard',
   services: 'Services',
   keys: 'API Keys',
+  requests: 'Requests',
   settings: 'Settings',
 };
 
@@ -56,6 +58,7 @@ export default function App() {
     dashboard: <Dashboard />,
     services: <Services />,
     keys: <Keys />,
+    requests: <Requests />,
     settings: <SettingsPage />,
   };
 

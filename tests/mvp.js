@@ -184,6 +184,14 @@ async function waitForServer(timeoutMs = 20000) {
     );
     await call('DELETE', `/api/manage/services/${deadId}`);
 
+    // Request log endpoint exposes individual gateway requests.
+    r = await call('GET', '/api/manage/requests?limit=5');
+    check(
+      'request log endpoint lists gateway requests',
+      r.status === 200 && Array.isArray(r.data) && r.data.length >= 1 && r.data.some((x) => x.ok === false),
+      JSON.stringify(r.data)
+    );
+
     // Settings + password change.
     r = await call('PUT', '/api/manage/settings', { instance_name: 'TestGate', public_url: 'https://example.com' });
     check('settings saved', r.status === 200, JSON.stringify(r.data));
