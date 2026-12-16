@@ -8,7 +8,9 @@ const { startTarget } = require('./fake-target.js');
 
 const PORT = 18090;
 const TARGET_PORT = 18091;
+const UI_PORT = 18092;
 const BASE = `http://127.0.0.1:${PORT}`;
+const UIBASE = `http://127.0.0.1:${UI_PORT}`;
 const DB = path.join(__dirname, 'tmp-mvp.db');
 
 let cookie = null;
@@ -60,7 +62,7 @@ async function waitForServer(timeoutMs = 20000) {
   }
 
   const target = await startTarget(TARGET_PORT);
-  const server = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'index.js')], {
+  const server = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'index.js'), '--ui-port', String(UI_PORT)], {
     env: { ...process.env, PORT: String(PORT), NAVIGATER_DB: DB },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
@@ -71,6 +73,11 @@ async function waitForServer(timeoutMs = 20000) {
     // Step 1/2: first-run setup creates the admin.
     let r = await call('GET', '/api/auth/status');
     check('status reports uninitialized', r.status === 200 && r.data.initialized === false, JSON.stringify(r.data));
+
+    // Separate UI port (--ui-port) proxies the API through to the main server.
+    const uiStatus = await fetch(`${UIBASE}/api/auth/status`);
+    const uiStatusData = uiStatus.headers.get('content-type')?.includes('application/json') ? await uiStatus.json() : null;
+    check('UI port proxies /api to main server', uiStatus.status === 200 && uiStatusData && uiStatusData.initialized === false, `status=${uiStatus.status}`);
 
     r = await call('POST', '/api/auth/setup', { username: 'admin', password: 'correct-horse-battery' });
     check('setup creates admin', r.status === 200 && r.data.ok === true, JSON.stringify(r.data));
@@ -112,6 +119,11 @@ async function waitForServer(timeoutMs = 20000) {
     // Step 5: call the service externally through the gateway.
     r = await call('GET', '/v1/ollama/hello?a=1', undefined, { Authorization: `Bearer ${key}` });
     check('gateway Bearer auth passes through', r.status === 200 && r.data && r.data.path === '/hello', JSON.stringify(r.data));
+
+    // The UI port also carries gateway traffic, still streaming-capable.
+    const uiGw = await fetch(`${UIBASE}/v1/ollama/hello?a=1`, { headers: { Authorization: `Bearer ${key}` } });
+    const uiGwData = await uiGw.json();
+    check('UI port proxies /v1 gateway traffic', uiGw.status === 200 && uiGwData && uiGwData.path === '/hello', `status=${uiGw.status}`);
 
     const badKey = 'ng-ak-0000000000000000';
     r = await call('GET', '/v1/ollama/hello', undefined, { Authorization: `Bearer ${badKey}` });

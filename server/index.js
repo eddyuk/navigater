@@ -18,6 +18,7 @@ function usage() {
 Options:
   -p, --port <n>    port to listen on (default 8080, or env PORT)
       --host <addr>  bind address (default 127.0.0.1; use 0.0.0.0 to expose on the network)
+      --ui-port <n>  serve the web UI on a separate port (proxies /api and /v1 to the main port)
   -h, --help         show this help
 
 Env: PORT, NAVIGATER_DB, NAVIGATER_SECURE=1 (Secure cookies behind TLS)`);
@@ -34,6 +35,13 @@ function parseArgs(argv) {
         process.exit(1);
       }
       opts.port = n;
+    } else if (a === '--ui-port') {
+      const n = Number(argv[++i]);
+      if (!Number.isInteger(n) || n < 1 || n > 65535) {
+        console.error(`Invalid ui-port: ${argv[i] === undefined ? '(missing)' : argv[i]}`);
+        process.exit(1);
+      }
+      opts.uiPort = n;
     } else if (a === '--host') {
       if (argv[i + 1] === undefined) { console.error('--host requires an address'); process.exit(1); }
       opts.host = argv[++i];
@@ -104,3 +112,36 @@ app.listen(PORT, HOST, () => {
   console.log(`  gateway:  http://localhost:${PORT}/v1/{service-name}`);
   if (HOST === '0.0.0.0') console.log('  note:     bound to 0.0.0.0 — reachable from the network');
 });
+
+// Optional second port serving only the web UI: static SPA plus /api and /v1
+// proxied to the main server. Session cookies are not port-scoped, so logins
+// and CSRF carry over. The proxy is mounted at root and guarded by path so the
+// full /api/... and /v1/... prefixes reach the main server untouched.
+const UI_PORT = args.uiPort || 0;
+if (UI_PORT && UI_PORT !== PORT) {
+  const { createProxyMiddleware } = require('http-proxy-middleware');
+  const uiApp = express();
+  uiApp.disable('x-powered-by');
+  const toMain = createProxyMiddleware({
+    target: `http://127.0.0.1:${PORT}`,
+    changeOrigin: true,
+    xfwd: false,
+  });
+  uiApp.use((req, res, next) => {
+    const p = req.url.split('?')[0];
+    if (p.startsWith('/api') || p.startsWith('/v1')) return toMain(req, res, next);
+    next();
+  });
+  if (fs.existsSync(distDir)) {
+    uiApp.use(express.static(distDir, { index: false, maxAge: '1h' }));
+  }
+  uiApp.use((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(404).end();
+    const indexFile = path.join(distDir, 'index.html');
+    if (fs.existsSync(indexFile)) return res.sendFile(indexFile);
+    res.status(404).type('text/plain').send('NaviGater web UI not built. Run: npm run build');
+  });
+  uiApp.listen(UI_PORT, HOST, () => {
+    console.log(`  ui:       http://localhost:${UI_PORT} (web UI on its own port)`);
+  });
+}
