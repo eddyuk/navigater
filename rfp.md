@@ -163,15 +163,15 @@ Used exclusively for administration.
 ## Gateway Endpoint
 
 ```text
-/g/{service-name}
+/v1/{service-name}
 ```
 
 Examples:
 
 ```text
-/g/ollama
-/g/openwebui
-/g/myapi
+/v1/ollama
+/v1/openwebui
+/v1/myapi
 ```
 
 Requests received on gateway routes are proxied to configured targets.
@@ -201,7 +201,7 @@ Target: http://192.168.1.20:11434
 Generated Gateway:
 
 ```text
-https://example.com/g/ollama
+https://example.com/v1/ollama
 ```
 
 Rules:
@@ -299,7 +299,7 @@ Example:
 Client:
 
 ```http
-POST /g/ollama/api/chat
+POST /v1/ollama/api/chat
 ```
 
 Forwarded to:

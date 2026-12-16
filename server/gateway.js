@@ -46,7 +46,7 @@ const logRequest = db.prepare(
 );
 
 function createGateway() {
-  // Mounted at app.use('/g', ...): Express strips the mount prefix, so inside
+  // Mounted at app.use('/v1', ...): Express strips the mount prefix, so inside
   // the proxy req.url is "/<service>/rest/of/path". The pathRewrite below drops
   // the first segment, turning /v1/ollama/api/chat into <target>/api/chat.
   const proxy = createProxyMiddleware({
