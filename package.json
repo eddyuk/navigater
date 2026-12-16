@@ -1,0 +1,17 @@
+{
+  "name": "navigater",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted gateway exposing local services behind API-key protected endpoints",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "node server/index.js",
+    "test:mvp": "node tests/mvp.js"
+  }
+}

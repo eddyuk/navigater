@@ -1,0 +1,6 @@
+node_modules/
+data/
+web/dist/
+tests/tmp-mvp.db*
+*.log
+.DS_Store

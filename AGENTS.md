@@ -2,9 +2,27 @@
 
 ## Repo status
 
-- Spec-only stage: the only source of truth is `rfp.md` (Product Specification v1). No git repo, no manifests, no code yet.
-- When scaffolding begins: `git init` first, then commit. Remote is GitHub (not ADO) — no ADO workflow section yet.
+- Implemented MVP: npm workspaces monorepo (`server/` Express 5 + `web/` Vite React). Git repo on `main`, no remote yet — push to GitHub when one exists.
+- Source of truth for requirements is still `rfp.md`.
 - Verify any claim against `rfp.md`; it is the requirements doc, not suggestions.
+
+## Commands
+
+- `npm install` — installs both workspaces (root, from repo root).
+- `npm run build` — builds `web/` (Vite) into `web/dist`; server serves it when present.
+- `npm start` — runs the API + gateway + built UI on `:8080` (`node server/index.js`).
+- `npm run test:mvp` — end-to-end check of the full MVP flow against a throwaway instance (temp DB, ports 18090/18091). Run after any gateway/auth change.
+- `dev-start.bat` / `dev-stop.bat` — Windows convenience: start (install → build → serve → open browser) and stop (kills listeners on 8080/5173).
+- Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
+
+## Architecture facts
+
+- SQLite uses Node's built-in `node:sqlite` (DatabaseSync) — no native modules; schema auto-creates on boot in `server/db.js`.
+- Gateway validation order (rfp.md-fixed) lives in `server/gateway.js::validate`; API keys are matched by SHA-256 hash, plaintext returned once at creation/rotation only.
+- CSRF is double-submit: session holds a token, mutating `/api/manage` calls require the `X-CSRF-Token` header.
+- Proxy path rewrite: `/g/<service>/rest` → `<target>/rest` (first segment stripped) via `pathRewrite` in `server/gateway.js`.
+- Frontend has no router library: `App.jsx` switches views on `/api/auth/status` (`initialized` → Setup, unauthenticated → Login, else admin shell).
+- `web/` uses plain CSS (`web/src/styles.css`), not Tailwind — deliberate to keep deps minimal.
 
 ## Product in one line
 
