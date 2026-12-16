@@ -110,28 +110,28 @@ async function waitForServer(timeoutMs = 20000) {
     const key = r.data.key;
 
     // Step 5: call the service externally through the gateway.
-    r = await call('GET', '/g/ollama/hello?a=1', undefined, { Authorization: `Bearer ${key}` });
+    r = await call('GET', '/v1/ollama/hello?a=1', undefined, { Authorization: `Bearer ${key}` });
     check('gateway Bearer auth passes through', r.status === 200 && r.data && r.data.path === '/hello', JSON.stringify(r.data));
 
     const badKey = 'ng-ak-0000000000000000';
-    r = await call('GET', '/g/ollama/hello', undefined, { Authorization: `Bearer ${badKey}` });
+    r = await call('GET', '/v1/ollama/hello', undefined, { Authorization: `Bearer ${badKey}` });
     check('invalid key → 401', r.status === 401, `status=${r.status}`);
 
-    r = await call('GET', '/g/ollama/hello', undefined, { 'X-API-Key': key });
+    r = await call('GET', '/v1/ollama/hello', undefined, { 'X-API-Key': key });
     check('X-API-Key header accepted', r.status === 200, `status=${r.status}`);
 
-    r = await call('GET', '/g/nosuchservice/hello', undefined, { Authorization: `Bearer ${key}` });
+    r = await call('GET', '/v1/nosuchservice/hello', undefined, { Authorization: `Bearer ${key}` });
     check('unknown service → 401', r.status === 401, `status=${r.status}`);
 
     // Body + query passthrough (POST)
-    r = await call('POST', '/g/ollama/post-echo', { hello: 'world', n: 42 }, { Authorization: `Bearer ${key}` });
+    r = await call('POST', '/v1/ollama/post-echo', { hello: 'world', n: 42 }, { Authorization: `Bearer ${key}` });
     check('POST body forwarded intact', r.status === 200 && r.data && r.data.length > 0, JSON.stringify(r.data));
 
     // Step 6: streaming must arrive incrementally, not buffered to the end.
     const t0 = Date.now();
     const arrivalTimes = [];
     let streamed = '';
-    const res = await fetch(`${BASE}/g/ollama/slow-stream`, { headers: { Authorization: `Bearer ${key}` } });
+    const res = await fetch(`${BASE}/v1/ollama/slow-stream`, { headers: { Authorization: `Bearer ${key}` } });
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     for (;;) {
@@ -152,17 +152,17 @@ async function waitForServer(timeoutMs = 20000) {
     check('expired key created', r.status === 201, JSON.stringify(r.data));
     const expiredKeyId = r.data && r.data.id;
     const expiredKey = r.data && r.data.key;
-    r = await call('GET', '/g/ollama/hello', undefined, { Authorization: `Bearer ${expiredKey}` });
+    r = await call('GET', '/v1/ollama/hello', undefined, { Authorization: `Bearer ${expiredKey}` });
     check('expired key → 401', r.status === 401, `status=${r.status}`);
 
     r = await call('PATCH', `/api/manage/keys/${expiredKeyId}`, { enabled: false });
     check('key disable works', r.status === 200, JSON.stringify(r.data));
-    r = await call('GET', '/g/ollama/hello', undefined, { Authorization: `Bearer ${key}` });
+    r = await call('GET', '/v1/ollama/hello', undefined, { Authorization: `Bearer ${key}` });
     check('enabled key still works after other key disabled', r.status === 200, `status=${r.status}`);
 
     r = await call('PUT', `/api/manage/services/${serviceId}`, { enabled: false });
     check('service disable works', r.status === 200, JSON.stringify(r.data));
-    r = await call('GET', '/g/ollama/hello', undefined, { Authorization: `Bearer ${key}` });
+    r = await call('GET', '/v1/ollama/hello', undefined, { Authorization: `Bearer ${key}` });
     check('disabled service → 401', r.status === 401, `status=${r.status}`);
     await call('PUT', `/api/manage/services/${serviceId}`, { enabled: true });
 
@@ -172,7 +172,7 @@ async function waitForServer(timeoutMs = 20000) {
     const deadId = r.data.id;
     r = await call('POST', '/api/manage/keys', { name: 'dead-key', service_id: deadId });
     check('dead-service key created', r.status === 201, JSON.stringify(r.data));
-    r = await call('GET', '/g/dead/hello', undefined, { Authorization: `Bearer ${r.data.key}` });
+    r = await call('GET', '/v1/dead/hello', undefined, { Authorization: `Bearer ${r.data.key}` });
     check('dead target → 502', r.status === 502, `status=${r.status}`);
 
     // Dashboard stats reflect activity, including the failed proxy attempt.

@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:8080',
-      '/g': 'http://localhost:8080',
+      '/v1': 'http://localhost:8080',
     },
   },
 });

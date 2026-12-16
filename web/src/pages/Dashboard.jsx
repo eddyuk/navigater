@@ -43,7 +43,7 @@ export default function Dashboard() {
                       {s.enabled ? 'Enabled' : 'Disabled'}
                     </span>
                   </td>
-                  <td className="mono muted">/g/{s.name}</td>
+                  <td className="mono muted">/v1/{s.name}</td>
                 </tr>
               ))}
             </tbody>

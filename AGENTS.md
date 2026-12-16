@@ -20,14 +20,14 @@
 - SQLite uses Node's built-in `node:sqlite` (DatabaseSync) — no native modules; schema auto-creates on boot in `server/db.js`.
 - Gateway validation order (rfp.md-fixed) lives in `server/gateway.js::validate`; API keys are matched by SHA-256 hash, plaintext returned once at creation/rotation only.
 - CSRF is double-submit: session holds a token, mutating `/api/manage` calls require the `X-CSRF-Token` header.
-- Proxy path rewrite: `/g/<service>/rest` → `<target>/rest` (first segment stripped) via `pathRewrite` in `server/gateway.js`.
+- Proxy path rewrite: `/v1/<service>/rest` → `<target>/rest` (first segment stripped) via `pathRewrite` in `server/gateway.js`.
 - Frontend has no router library: `App.jsx` switches views on `/api/auth/status` (`initialized` → Setup, unauthenticated → Login, else admin shell).
 - Gateway request logs live in `request_logs`; surfaced via `GET /api/manage/requests` and the UI "Requests" page (auto-refreshes). Auth 401s are intentionally not logged.
 - `web/` uses plain CSS (`web/src/styles.css`), not Tailwind — deliberate to keep deps minimal.
 
 ## Product in one line
 
-Self-hosted, single-binary/container gateway that exposes local HTTP services at `/g/{service-name}` behind API-key auth. Think "WordPress first-run setup" UX.
+Self-hosted, single-binary/container gateway that exposes local HTTP services at `/v1/{service-name}` behind API-key auth. Think "WordPress first-run setup" UX.
 
 ## Hard constraints (from rfp.md — do not violate)
 
@@ -35,7 +35,7 @@ Self-hosted, single-binary/container gateway that exposes local HTTP services at
 - **Secrets:** bcrypt password hashes; API keys stored hashed only (never plaintext). Key format `ng-ak-<16 hex>`.
 - **Proxy must stream.** Non-buffered response pass-through is critical for AI workloads (Ollama SSE). This is an MVP acceptance criterion.
 - **Gateway auth accepts both** `Authorization: Bearer ng-ak-…` and `X-API-Key`. Validation order is fixed: service exists → service enabled → key exists → key enabled → key not expired.
-- **Routing split:** `/setup`, `/login`, `/manage/*` (admin only, `/setup` disappears once an admin exists) vs. `/g/{service-name}` (proxied).
+- **Routing split:** `/setup`, `/login`, `/manage/*` (admin only, `/setup` disappears once an admin exists) vs. `/v1/{service-name}` (proxied).
 - Service names unique + URL-safe; targets must be valid HTTP/HTTPS URLs.
 - SQLite tables: `users`, `services`, `api_keys`, `request_logs`, `settings`.
 

@@ -67,7 +67,7 @@ export default function Services() {
     <div>
       <div className="page-head">
         <div>
-          <p className="sub">Register local HTTP services to expose through the gateway at <span className="mono">/g/&#123;name&#125;</span>.</p>
+          <p className="sub">Register local HTTP services to expose through the gateway at <span className="mono">/v1/&#123;name&#125;</span>.</p>
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export default function Services() {
                     <button type="button" className={`toggle ${s.enabled ? 'on' : ''}`}
                             onClick={() => toggle(s)} aria-label={`Toggle ${s.name}`} />
                   </td>
-                  <td className="mono muted">/g/{s.name}</td>
+                  <td className="mono muted">/v1/{s.name}</td>
                   <td>{s.key_count}</td>
                   <td className="actions">
                     <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...EMPTY, ...s })}>Edit</button>

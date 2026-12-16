@@ -41,7 +41,7 @@ app.use('/api', express.json({ limit: '1mb' }));
 app.use('/api/auth', authRouter());
 app.use('/api/manage', requireAuth, csrfGuard, manageRouter());
 
-app.use('/g', createGateway());
+app.use('/v1', createGateway());
 
 // Serve the built SPA (web/dist) when present, with history fallback.
 const distDir = path.join(__dirname, '..', 'web', 'dist');
@@ -51,7 +51,7 @@ if (fs.existsSync(distDir)) {
 
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-  if (req.path.startsWith('/api') || req.path.startsWith('/g')) return next();
+  if (req.path.startsWith('/api') || req.path.startsWith('/v1')) return next();
   const indexFile = path.join(distDir, 'index.html');
   if (fs.existsSync(indexFile)) return res.sendFile(indexFile);
   res.status(404).type('text/plain').send('NaviGater web UI not built. Run: npm run build');
@@ -60,5 +60,5 @@ app.use((req, res, next) => {
 app.listen(PORT, () => {
   console.log(`NaviGater listening on http://localhost:${PORT}`);
   console.log(`  setup:    http://localhost:${PORT}/setup`);
-  console.log(`  gateway:  http://localhost:${PORT}/g/{service-name}`);
+  console.log(`  gateway:  http://localhost:${PORT}/v1/{service-name}`);
 });
