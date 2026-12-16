@@ -27,6 +27,7 @@
 - Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
 - `navigater [--port <n>] [--host <addr>] [--ui-port <n>] [--help]` — the published CLI (`bin` → `server/index.js`, shebang). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). `--ui-port` serves the web UI on its own port (static SPA + `/api` and `/v1` proxied to the main port; session cookies are not port-scoped). Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
 - Publish flow: bump root version → `npm publish` (requires the maintainer's npm login; name `navigater` is unclaimed as of 2026-12-16).
+- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.1`.
 
 ## Architecture facts
 

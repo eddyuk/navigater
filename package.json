@@ -1,6 +1,6 @@
 {
   "name": "navigater",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "description": "Self-hosted gateway exposing local HTTP services at /v1/{service-name} behind API-key auth",
   "license": "MIT",
   "bin": {
@@ -25,8 +25,8 @@
     "web"
   ],
   "scripts": {
-    "dev:server": "npm run dev -w server",
-    "dev:web": "npm run dev -w web",
+    "dev-server": "npm run dev -w server",
+    "dev-web": "npm run dev -w web",
     "build": "npm run build -w web",
     "start": "node server/index.js",
     "test:mvp": "node tests/mvp.js",
