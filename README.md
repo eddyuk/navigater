@@ -8,7 +8,7 @@ Requires Node.js ≥ 22.13 (uses the built-in `node:sqlite`, no native modules).
 
 ```bash
 npm install -g navigater
-navigater                 # serves API + gateway + UI on http://localhost:8080
+navigater                 # serves API + gateway + UI on http://localhost:8420
 ```
 
 Start flags (flags win over env vars):
@@ -21,7 +21,9 @@ navigater --ui-port 3000           # web UI on its own port; /api and /v1 proxie
 navigater --help
 ```
 
-Defaults: port `8080`, host `127.0.0.1` (local only). Env equivalents: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1`.
+Defaults: port `8420` when installed via npm (`8080` when run from a repo checkout), host `127.0.0.1` (local only). Env equivalents: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1`.
+
+Database location: installed runs store it in the user data dir (`%APPDATA%\navigater\navigater.db` on Windows, `~/navigater/navigater.db` elsewhere), so it survives package updates and never collides with a dev run. Repo-checkout runs use `data/navigater.db`. `NAVIGATER_DB` overrides both.
 
 ## Quick start (from a repo checkout)
 
@@ -47,11 +49,11 @@ First visit to `http://localhost:8080` shows the one-time setup screen; create t
 - `web/` — Vite + React SPA (plain CSS, no Tailwind yet). Dev server proxies `/api` and `/v1` to `:8080`.
 - `tests/` — `mvp.js` end-to-end check; `fake-target.js` stub upstream.
 - `mockup/` — static HTML UI mockups (design reference).
-- `data/` — SQLite database (gitignored). Override with `NAVIGATER_DB`.
+- `data/` — SQLite database for repo-checkout runs (gitignored). Installed runs use the user data dir instead; `NAVIGATER_DB` overrides both.
 
 ## Env vars
 
-- `PORT` (default 8080), `NAVIGATER_DB` (default `data/navigater.db`), `NAVIGATER_SECURE=1` for Secure cookies behind TLS.
+- `PORT` (default 8420 installed / 8080 from repo checkout), `NAVIGATER_DB` (default: user data dir when installed, `data/navigater.db` from repo checkout), `NAVIGATER_SECURE=1` for Secure cookies behind TLS.
 
 ## Known v1 limitations (by design / spec scope)
 
