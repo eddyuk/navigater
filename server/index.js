@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 'use strict';
 // NaviGater entrypoint: session, auth, management API, gateway proxy, static SPA.
 const express = require('express');
@@ -10,8 +11,48 @@ const { authRouter, requireAuth, csrfGuard } = require('./auth');
 const { manageRouter } = require('./manage');
 const { createGateway } = require('./gateway');
 
+// CLI flags win over env vars; env wins over defaults.
+function usage() {
+  console.log(`Usage: navigater [options]
+
+Options:
+  -p, --port <n>    port to listen on (default 8080, or env PORT)
+      --host <addr>  bind address (default 127.0.0.1; use 0.0.0.0 to expose on the network)
+  -h, --help         show this help
+
+Env: PORT, NAVIGATER_DB, NAVIGATER_SECURE=1 (Secure cookies behind TLS)`);
+}
+
+function parseArgs(argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-p' || a === '--port') {
+      const n = Number(argv[++i]);
+      if (!Number.isInteger(n) || n < 1 || n > 65535) {
+        console.error(`Invalid port: ${argv[i] === undefined ? '(missing)' : argv[i]}`);
+        process.exit(1);
+      }
+      opts.port = n;
+    } else if (a === '--host') {
+      if (argv[i + 1] === undefined) { console.error('--host requires an address'); process.exit(1); }
+      opts.host = argv[++i];
+    } else if (a === '-h' || a === '--help') {
+      usage();
+      process.exit(0);
+    } else {
+      console.error(`Unknown option: ${a}`);
+      usage();
+      process.exit(1);
+    }
+  }
+  return opts;
+}
+
+const args = parseArgs(process.argv.slice(2));
 const app = express();
-const PORT = Number(process.env.PORT || 8080);
+const PORT = args.port || Number(process.env.PORT) || 8080;
+const HOST = args.host || '127.0.0.1';
 
 // Persist a session signing secret across restarts so cookies survive.
 if (!getSetting('session_secret')) {
@@ -57,8 +98,9 @@ app.use((req, res, next) => {
   res.status(404).type('text/plain').send('NaviGater web UI not built. Run: npm run build');
 });
 
-app.listen(PORT, () => {
-  console.log(`NaviGater listening on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`NaviGater listening on http://localhost:${PORT} (bound to ${HOST})`);
   console.log(`  setup:    http://localhost:${PORT}/setup`);
   console.log(`  gateway:  http://localhost:${PORT}/v1/{service-name}`);
+  if (HOST === '0.0.0.0') console.log('  note:     bound to 0.0.0.0 — reachable from the network');
 });

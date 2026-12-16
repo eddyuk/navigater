@@ -2,7 +2,27 @@
 
 Self-hosted gateway that exposes local HTTP services (Ollama, Open WebUI, Home Assistant, any HTTP service) at `/v1/{service-name}` behind API-key auth. See [`rfp.md`](rfp.md) for the full product spec and [`AGENTS.md`](AGENTS.md) for agent guidance.
 
-## Quick start
+## Install
+
+Requires Node.js ≥ 22.13 (uses the built-in `node:sqlite`, no native modules).
+
+```bash
+npm install -g navigater
+navigater                 # serves API + gateway + UI on http://localhost:8080
+```
+
+Start flags (flags win over env vars):
+
+```bash
+navigater --port 9090              # different port (or -p 9090)
+navigater --host 0.0.0.0           # bind all interfaces — reachable from the network
+navigater -p 9090 --host 0.0.0.0  # both
+navigater --help
+```
+
+Defaults: port `8080`, host `127.0.0.1` (local only). Env equivalents: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1`.
+
+## Quick start (from a repo checkout)
 
 ```bat
 dev-start.bat   :: installs deps, builds UI if needed, serves on http://localhost:8080, opens browser

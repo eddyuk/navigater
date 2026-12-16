@@ -25,6 +25,8 @@
 - `npm run test:mvp` — end-to-end check of the full MVP flow against a throwaway instance (temp DB, ports 18090/18091). Run after any gateway/auth change.
 - `dev-start.bat` / `dev-stop.bat` — Windows convenience: start (install → build → serve → open browser) and stop (kills listeners on 8080/5173).
 - Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
+- `navigater [--port <n>] [--host <addr>] [--help]` — the published CLI (`bin` → `server/index.js`, shebang). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
+- Publish flow: bump root version → `npm publish` (requires the maintainer's npm login; name `navigater` is unclaimed as of 2026-12-16).
 
 ## Architecture facts
 

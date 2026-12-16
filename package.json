@@ -1,8 +1,25 @@
 {
   "name": "navigater",
   "version": "0.1.0",
-  "private": true,
-  "description": "Self-hosted gateway exposing local services behind API-key protected endpoints",
+  "description": "Self-hosted gateway exposing local HTTP services at /v1/{service-name} behind API-key auth",
+  "license": "MIT",
+  "bin": {
+    "navigater": "server/index.js"
+  },
+  "files": [
+    "server/",
+    "web/dist/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "express": "^5.0.0",
+    "express-session": "^1.18.0",
+    "http-proxy-middleware": "^3.0.0"
+  },
   "workspaces": [
     "server",
     "web"
@@ -12,6 +29,19 @@
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w web",
     "start": "node server/index.js",
-    "test:mvp": "node tests/mvp.js"
-  }
+    "test:mvp": "node tests/mvp.js",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eddyuk/navigater.git"
+  },
+  "keywords": [
+    "gateway",
+    "api-key",
+    "proxy",
+    "ollama",
+    "self-hosted",
+    "sqlite"
+  ]
 }
