@@ -1,8 +1,15 @@
 # AGENTS.md — NaviGater
 
+## GitHub workflow — HARD RULE
+
+- **All GitHub interactions go through the `github` MCP server (devbot account) only.** Never `git push`, never `gh`, never direct API/HTTPS calls from the shell.
+- `main` is protected (no direct push). Every change lands via branch → PR → merge, all through MCP: `create_branch`, `push_files`, `create_pull_request`, `merge_pull_request`.
+- Local git is for history, building and testing only. The remote is updated exclusively by MCP.
+- Repo: `eddyuk/navigater` (public).
+
 ## Repo status
 
-- Implemented MVP: npm workspaces monorepo (`server/` Express 5 + `web/` Vite React). Git repo on `main`, no remote yet — push to GitHub when one exists.
+- Implemented MVP: npm workspaces monorepo (`server/` Express 5 + `web/` Vite React). Git repo on `main`; remote `origin` = github.com/eddyuk/navigater.
 - Source of truth for requirements is still `rfp.md`.
 - Verify any claim against `rfp.md`; it is the requirements doc, not suggestions.
 
@@ -34,7 +41,7 @@ Self-hosted, single-binary/container gateway that exposes local HTTP services at
 - **v1 scope lock:** no OAuth, SAML, multi-user roles, org management, external IdPs. Rate limiting / IP allowlists / audit logging are explicitly *v2*.
 - **Secrets:** bcrypt password hashes; API keys stored hashed only (never plaintext). Key format `ng-ak-<16 hex>`.
 - **Proxy must stream.** Non-buffered response pass-through is critical for AI workloads (Ollama SSE). This is an MVP acceptance criterion.
-- **Gateway auth accepts both** `Authorization: Bearer ng-ak-…` and `X-API-Key`. Validation order is fixed: service exists → service enabled → key exists → key enabled → key not expired.
+- **Gateway auth accepts both** `Authorization: Bearer ng-ak-…` and `X-API-Key`. Validation order is fixed: service exists → service enabled → key exists → key enabled → not expired.
 - **Routing split:** `/setup`, `/login`, `/manage/*` (admin only, `/setup` disappears once an admin exists) vs. `/v1/{service-name}` (proxied).
 - Service names unique + URL-safe; targets must be valid HTTP/HTTPS URLs.
 - SQLite tables: `users`, `services`, `api_keys`, `request_logs`, `settings`.
