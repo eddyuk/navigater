@@ -17,6 +17,7 @@ Start flags (flags win over env vars):
 navigater --port 9090              # different port (or -p 9090)
 navigater --host 0.0.0.0           # bind all interfaces — reachable from the network
 navigater -p 9090 --host 0.0.0.0  # both
+navigater --ui-port 3000           # web UI on its own port; /api and /v1 proxied to the main port
 navigater --help
 ```
 
