@@ -7,6 +7,10 @@
 - Local git is for history, building and testing only. The remote is updated exclusively by MCP.
 - Repo: `eddyuk/navigater` (public).
 
+## Agent commands (Eddy → me)
+
+- **"merged"** → I run: `git checkout main`, `git pull` (sync local main with origin), then delete the local work branch(es) used for that PR. Report the result in one line.
+
 ## Repo status
 
 - Implemented MVP: npm workspaces monorepo (`server/` Express 5 + `web/` Vite React). Git repo on `main`; remote `origin` = github.com/eddyuk/navigater.
