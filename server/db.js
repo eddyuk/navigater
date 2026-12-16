@@ -3,9 +3,17 @@
 const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 
-const dbPath = process.env.NAVIGATER_DB || path.join(__dirname, '..', 'data', 'navigater.db');
+// "Installed" means this code runs from inside node_modules (npm i -g / npx).
+// Installed runs keep their DB in the user data dir so it survives package
+// updates/reinstalls and never collides with a repo-checkout dev run.
+const isInstalled = __dirname.split(path.sep).includes('node_modules');
+const defaultDbDir = isInstalled
+  ? path.join(process.env.APPDATA || os.homedir(), 'navigater')
+  : path.join(__dirname, '..', 'data');
+const dbPath = process.env.NAVIGATER_DB || path.join(defaultDbDir, 'navigater.db');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new DatabaseSync(dbPath);
@@ -88,4 +96,4 @@ function generateKey() {
   return 'ng-ak-' + crypto.randomBytes(8).toString('hex');
 }
 
-module.exports = { db, now, getSetting, setSetting, userCount, hashKey, generateKey };
+module.exports = { db, now, getSetting, setSetting, userCount, hashKey, generateKey, isInstalled };

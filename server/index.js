@@ -6,17 +6,20 @@ const session = require('express-session');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { getSetting, setSetting } = require('./db');
+const { getSetting, setSetting, isInstalled } = require('./db');
 const { authRouter, requireAuth, csrfGuard } = require('./auth');
 const { manageRouter } = require('./manage');
 const { createGateway } = require('./gateway');
 
 // CLI flags win over env vars; env wins over defaults.
+// Installed runs (inside node_modules) default to 8420; repo-checkout dev runs keep 8080.
+const DEFAULT_PORT = isInstalled ? 8420 : 8080;
+
 function usage() {
   console.log(`Usage: navigater [options]
 
 Options:
-  -p, --port <n>    port to listen on (default 8080, or env PORT)
+  -p, --port <n>    port to listen on (default ${DEFAULT_PORT}, or env PORT)
       --host <addr>  bind address (default 127.0.0.1; use 0.0.0.0 to expose on the network)
       --ui-port <n>  serve the web UI on a separate port (proxies /api and /v1 to the main port)
   -h, --help         show this help
@@ -59,7 +62,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 const app = express();
-const PORT = args.port || Number(process.env.PORT) || 8080;
+const PORT = args.port || Number(process.env.PORT) || DEFAULT_PORT;
 const HOST = args.host || '127.0.0.1';
 
 // Persist a session signing secret across restarts so cookies survive.

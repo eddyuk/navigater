@@ -25,9 +25,9 @@
 - `npm run test:mvp` — end-to-end check of the full MVP flow against a throwaway instance (temp DB, ports 18090/18091). Run after any gateway/auth change.
 - `dev-start.bat` / `dev-stop.bat` — Windows convenience: start (install → build → serve → open browser) and stop (kills listeners on 8080/5173).
 - Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
-- `navigater [--port <n>] [--host <addr>] [--ui-port <n>] [--help]` — the published CLI (`bin` → `server/index.js`, shebang). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). `--ui-port` serves the web UI on its own port (static SPA + `/api` and `/v1` proxied to the main port; session cookies are not port-scoped). Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
+- `navigater [--port <n>] [--host <addr>] [--ui-port <n>] [--help]` — the published CLI (`bin` → `server/index.js`, sheband). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). Default port: `8420` when running from node_modules (installed), `8080` from a repo checkout; same detection picks the DB default (`%APPDATA%\navigater` or `~/navigater` when installed, repo `data/` otherwise). `--ui-port` serves the web UI on its own port (static SPA + `/api` and `/v1` proxied to the main port; session cookies are not port-scoped). Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
 - Publish flow: bump root version → `npm publish` (requires the maintainer's npm login; name `navigater` is unclaimed as of 2026-12-16).
-- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.1`.
+- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.2`.
 
 ## Architecture facts
 
