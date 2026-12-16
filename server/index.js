@@ -13,14 +13,14 @@ const { createGateway } = require('./gateway');
 
 // CLI flags win over env vars; env wins over defaults.
 function usage() {
-  console.log(\`Usage: navigater [options]
+  console.log(`Usage: navigater [options]
 
 Options:
   -p, --port <n>    port to listen on (default 8080, or env PORT)
       --host <addr>  bind address (default 127.0.0.1; use 0.0.0.0 to expose on the network)
   -h, --help         show this help
 
-Env: PORT, NAVIGATER_DB, NAVIGATER_SECURE=1 (Secure cookies behind TLS)\`);
+Env: PORT, NAVIGATER_DB, NAVIGATER_SECURE=1 (Secure cookies behind TLS)`);
 }
 
 function parseArgs(argv) {
@@ -30,7 +30,7 @@ function parseArgs(argv) {
     if (a === '-p' || a === '--port') {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1 || n > 65535) {
-        console.error(\`Invalid port: \${argv[i] === undefined ? '(missing)' : argv[i]}\`);
+        console.error(`Invalid port: ${argv[i] === undefined ? '(missing)' : argv[i]}`);
         process.exit(1);
       }
       opts.port = n;
@@ -41,7 +41,7 @@ function parseArgs(argv) {
       usage();
       process.exit(0);
     } else {
-      console.error(\`Unknown option: \${a}\`);
+      console.error(`Unknown option: ${a}`);
       usage();
       process.exit(1);
     }
@@ -99,8 +99,8 @@ app.use((req, res, next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(\`NaviGater listening on http://localhost:\${PORT} (bound to \${HOST})\`);
-  console.log(\`  setup:    http://localhost:\${PORT}/setup\`);
-  console.log(\`  gateway:  http://localhost:\${PORT}/v1/{service-name}\`);
+  console.log(`NaviGater listening on http://localhost:${PORT} (bound to ${HOST})`);
+  console.log(`  setup:    http://localhost:${PORT}/setup`);
+  console.log(`  gateway:  http://localhost:${PORT}/v1/{service-name}`);
   if (HOST === '0.0.0.0') console.log('  note:     bound to 0.0.0.0 — reachable from the network');
 });
