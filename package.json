@@ -1,1 +1,47 @@
-ew0KICAibmFtZSI6ICJuYXZpZ2F0ZXIiLA0KICAidmVyc2lvbiI6ICIxLjAuNCIsDQogICJkZXNjcmlwdGlvbiI6ICJTZWxmLWhvc3RlZCBnYXRld2F5IGV4cG9zaW5nIGxvY2FsIEhUVFAgc2VydmljZXMgYXQgL3YxL3tzZXJ2aWNlLW5hbWV9IGJlaGluZCBBUEkta2V5IGF1dGgiLA0KICAibGljZW5zZSI6ICJNSVQiLA0KICAiYmluIjogew0KICAgICJuYXZpZ2F0ZXIiOiAic2VydmVyL2luZGV4LmpzIg0KICB9LA0KICAiZmlsZXMiOiBbDQogICAgInNlcnZlci8iLA0KICAgICJ3ZWIvZGlzdC8iLA0KICAgICJSRUFETUUubWQiDQogIF0sDQogICJlbmdpbmVzIjogew0KICAgICJub2RlIjogIj49MjIuMTMuMCINCiAgfSwNCiAgImRlcGVuZGVuY2llcyI6IHsNCiAgICAiYmNyeXB0anMiOiAiXjMuMC4wIiwNCiAgICAiZXhwcmVzcyI6ICJeNS4wLjAiLA0KICAgICJleHByZXNzLXNlc3Npb24iOiAiXjEuMTguMCIsDQogICAgImh0dHAtcHJveHktbWlkZGxld2FyZSI6ICJeMy4wLjAiDQogIH0sDQogICJ3b3Jrc3BhY2VzIjogWw0KICAgICJzZXJ2ZXIiLA0KICAgICJ3ZWIiDQogIF0sDQogICJzY3JpcHRzIjogew0KICAgICJkZXYtc2VydmVyIjogIm5wbSBydW4gZGV2IC13IHNlcnZlciIsDQogICAgImRldi13ZWIiOiAibnBtIHJ1biBkZXYgLXcgd2ViIiwNCiAgICAiYnVpbGQiOiAibnBtIHJ1biBidWlsZCAtdyB3ZWIiLA0KICAgICJzdGFydCI6ICJub2RlIHNlcnZlci9pbmRleC5qcyIsDQogICAgInRlc3Q6bXZwIjogIm5vZGUgdGVzdHMvbXZwLmpzIiwNCiAgICAicHJlcHVibGlzaE9ubHkiOiAibnBtIHJ1biBidWlsZCINCiAgfSwNCiAgInJlcG9zaXRvcnkiOiB7DQogICAgInR5cGUiOiAiZ2l0IiwNCiAgICAidXJsIjogImdpdCtodHRwczovL2dpdGh1Yi5jb20vZWRkeXVrL25hdmlnYXRlci5naXQiDQogIH0sDQogICJrZXl3b3JkcyI6IFsNCiAgICAiZ2F0ZXdheSIsDQogICAgImFwaS1rZXkiLA0KICAgICJwcm94eSIsDQogICAgIm9sbGFtYSIsDQogICAgInNlbGYtaG9zdGVkIiwNCiAgICAic3FsaXRlIg0KICBdDQp9DQo=
+{
+  "name": "navigater",
+  "version": "1.0.5",
+  "description": "Self-hosted gateway exposing local HTTP services at /v1/{service-name} behind API-key auth",
+  "license": "MIT",
+  "bin": {
+    "navigater": "server/index.js"
+  },
+  "files": [
+    "server/",
+    "web/dist/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "express": "^5.0.0",
+    "express-session": "^1.18.0",
+    "http-proxy-middleware": "^3.0.0"
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev-server": "npm run dev -w server",
+    "dev-web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "node server/index.js",
+    "test:mvp": "node tests/mvp.js",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eddyuk/navigater.git"
+  },
+  "keywords": [
+    "gateway",
+    "api-key",
+    "proxy",
+    "ollama",
+    "self-hosted",
+    "sqlite"
+  ]
+}
