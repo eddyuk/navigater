@@ -27,6 +27,25 @@ By default one port serves everything (setup, admin API, gateway, UI). With `--u
 
 Database location: installed runs store it in the user data dir (`%APPDATA%\navigater\navigater.db` on Windows, `~/navigater/navigater.db` elsewhere), so it survives package updates and never collides with a dev run. Repo-checkout runs use `data/navigater.db`. `NAVIGATER_DB` overrides both.
 
+## Run as a service
+
+Keep NaviGater running in the background — no terminal, starts at boot, restarts if it crashes:
+
+```bash
+# Linux (systemd; needs root to write the unit file)
+sudo navigater service install --host 0.0.0.0 -p 8420
+systemctl status navigater
+
+# Windows (NSSM)
+winget install NSSM.NSSM -e   # one-time
+navigater service install --host 0.0.0.0 -p 8420
+nssm status navigater
+```
+
+`install` takes the same flags the server does (`--host`, `-p/--port`, `--ui-port`) and bakes them into the service definition, so the service starts exactly as you specify. The service's database is pinned to the same default path the interactive CLI uses, so there is one database, not two. `navigater service uninstall` removes it; `navigater service status` shows its state.
+
+Linux installs a systemd unit at `/etc/systemd/system/navigater.service` (runs as root — the unit is deliberately simple: `Restart=on-failure`, no hardening). Windows uses [NSSM](https://nssm.cc) as the service wrapper; NSSM is not bundled (single-artifact policy) and must be on your PATH.
+
 ## Quick start (from a repo checkout)
 
 ```bat

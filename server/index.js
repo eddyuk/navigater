@@ -1,5 +1,13 @@
 #!/usr/bin/env node
 'use strict';
+// `navigater service …` is handled without booting the server (nothing below
+// is loaded in that case).
+if (process.argv[2] === 'service') {
+  require('./service').run(process.argv.slice(3));
+  // Top-level return (CommonJS modules are function-wrapped by Node): stops
+  // the server boot below from running. Failures exit inside service.js.
+  return;
+}
 // NaviGater entrypoint: session, auth, management API, gateway proxy, static SPA.
 const express = require('express');
 const session = require('express-session');
@@ -22,6 +30,7 @@ Options:
   -p, --port <n>    port to listen on (default ${DEFAULT_PORT}, or env PORT)
       --host <addr>  bind address (default 127.0.0.1; use 0.0.0.0 to expose on the network)
       --ui-port <n>  serve the web UI + admin API on a separate port (main port becomes gateway-only)
+  service <command>  manage the background service: install | uninstall | status
   -h, --help         show this help
 
 Env: PORT, NAVIGATER_DB, NAVIGATER_SECURE=1 (Secure cookies behind TLS)`);
