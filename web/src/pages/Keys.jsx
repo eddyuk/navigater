@@ -1,5 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+
+// Copy with a fallback: navigator.clipboard only exists in secure contexts, so
+// the admin UI reached over plain HTTP on a LAN address (http://10.x.x.x:8420)
+// has no Clipboard API at all. execCommand('copy') still works there.
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fall through to the legacy path */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
 
 export default function Keys() {
   const [keys, setKeys] = useState([]);
@@ -8,6 +31,16 @@ export default function Keys() {
   const [revealed, setRevealed] = useState(null); // {label, key} shown once
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(null); // null | 'ok' | 'fail' — feedback for the Copy button
+  const copyTimer = useRef(null);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  async function copyKey(text) {
+    const ok = await copyText(text);
+    setCopied(ok ? 'ok' : 'fail');
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(null), 1500);
+  }
 
   const load = useCallback(() => {
     Promise.all([api('GET', '/api/manage/keys'), api('GET', '/api/manage/services')])
@@ -81,7 +114,9 @@ export default function Keys() {
       {revealed && (
         <div className="banner">
           New key for <strong>{revealed.label}</strong>: <span className="mono">{revealed.key}</span>{' '}
-          <button className="btn btn-ghost btn-sm" onClick={() => navigator.clipboard.writeText(revealed.key)}>Copy</button>{' '}
+          <button className="btn btn-ghost btn-sm" onClick={() => copyKey(revealed.key)}>
+            {copied === 'ok' ? 'Copied ✓' : copied === 'fail' ? 'Copy failed — select manually' : 'Copy'}
+          </button>{' '}
           <button className="btn btn-ghost btn-sm" onClick={() => setRevealed(null)}>Dismiss</button>
         </div>
       )}
