@@ -209,6 +209,12 @@ async function waitForServer(timeoutMs = 20000) {
       JSON.stringify(r.data)
     );
 
+    // Clearing request logs empties the table (admin-only + CSRF covered above).
+    r = await call('DELETE', '/api/manage/requests');
+    check('request logs cleared', r.status === 200 && r.data && r.data.ok === true && r.data.deleted >= 1, JSON.stringify(r.data));
+    r = await call('GET', '/api/manage/requests?limit=5');
+    check('request logs empty after clear', r.status === 200 && Array.isArray(r.data) && r.data.length === 0, JSON.stringify(r.data));
+
     // Settings + password change.
     r = await call('PUT', '/api/manage/settings', { instance_name: 'TestGate', public_url: 'https://example.com' });
     check('settings saved', r.status === 200, JSON.stringify(r.data));

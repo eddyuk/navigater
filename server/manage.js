@@ -169,6 +169,12 @@ function manageRouter() {
     res.json(rows.map((row) => ({ ...row, ok: Boolean(row.ok) })));
   });
 
+  // Clear all gateway request logs (admin-only; CSRF-guarded by the mount).
+  r.delete('/requests', (req, res) => {
+    const info = db.prepare('DELETE FROM request_logs').run();
+    res.json({ ok: true, deleted: info.changes });
+  });
+
   // ---------- Settings ----------
   r.get('/settings', (req, res) => {
     res.json({

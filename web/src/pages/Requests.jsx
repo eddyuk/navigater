@@ -5,6 +5,7 @@ export default function Requests() {
   const [rows, setRows] = useState([]);
   const [filter, setFilter] = useState('all'); // all | ok | failed
   const [error, setError] = useState(null);
+  const [clearing, setClearing] = useState(false);
 
   const load = useCallback(() => {
     api('GET', '/api/manage/requests?limit=200')
@@ -18,6 +19,20 @@ export default function Requests() {
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
   }, [load]);
+
+  async function clearLogs() {
+    if (!window.confirm('Delete ALL gateway request logs? This cannot be undone.')) return;
+    setError(null);
+    setClearing(true);
+    try {
+      await api('DELETE', '/api/manage/requests');
+      load();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setClearing(false);
+    }
+  }
 
   const shown = rows.filter((r) =>
     filter === 'all' ? true : filter === 'ok' ? r.ok : !r.ok
@@ -44,6 +59,9 @@ export default function Requests() {
             </button>
           ))}
           <button className="btn btn-ghost btn-sm" style={{ marginLeft: 6 }} onClick={load}>Refresh</button>
+          <button className="btn btn-danger-ghost btn-sm" style={{ marginLeft: 6 }} disabled={clearing} onClick={clearLogs}>
+            {clearing ? 'Clearing…' : 'Clear logs'}
+          </button>
         </div>
       </div>
 
