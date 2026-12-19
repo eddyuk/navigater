@@ -64,19 +64,15 @@ function createGateway() {
     on: {
       proxyRes(proxyRes, req) {
         const latency = Date.now() - (req._ngStart || Date.now());
-        const name = firstSegment(req.url);
-        const svc = name ? db.prepare('SELECT id FROM services WHERE name = ?').get(name) : null;
         const status = proxyRes.statusCode;
         try {
-          logRequest.run(svc ? svc.id : null, req.method, String(req.originalUrl).slice(0, 500), status, status < 400 ? 1 : 0, latency, now());
+          logRequest.run(req._ngServiceId ?? null, req.method, String(req.originalUrl).slice(0, 500), status, status < 400 ? 1 : 0, latency, now());
         } catch { /* logging must never break the proxy */ }
       },
       error(err, req, res) {
         const latency = Date.now() - (req._ngStart || Date.now());
-        const name = firstSegment(req.url);
-        const svc = name ? db.prepare('SELECT id FROM services WHERE name = ?').get(name) : null;
         try {
-          logRequest.run(svc ? svc.id : null, req.method, String(req.originalUrl).slice(0, 500), 502, 0, latency, now());
+          logRequest.run(req._ngServiceId ?? null, req.method, String(req.originalUrl).slice(0, 500), 502, 0, latency, now());
         } catch { /* ignore */ }
         if (res && !res.headersSent) {
           res.status(502).json({ error: 'Target unreachable' });
@@ -96,6 +92,9 @@ function createGateway() {
       // rfp.md: any validation failure is a 401 Unauthorized.
       return res.status(401).json({ error: 'Unauthorized', reason: result.reason });
     }
+    // Capture the service id now: the proxy's pathRewrite drops the service-name
+    // segment from req.url, so the log handlers cannot recover it from the URL later.
+    req._ngServiceId = result.service.id;
     next();
   });
   router.use(proxy);

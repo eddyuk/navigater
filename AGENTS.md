@@ -28,7 +28,7 @@
 - Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
 - `navigater [--port <n>] [--host <addr>] [--ui-port <n>] [--help]` — the published CLI (`bin` → `server/index.js`, shebang). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). Default port: `8420` when running from node_modules (installed), `8080` from a repo checkout; same detection picks the DB default (`%APPDATA%\navigater` or `~/navigater` when installed, repo `data/` otherwise). `--ui-port` splits the planes: the main port becomes gateway-only (anything but `/v1` gets a 404), while the UI port serves the SPA + setup + admin `/api` (session cookies are not port-scoped). `navigater service install|uninstall|status` (`server/service.js`) registers the platform service: systemd on Linux (needs root), NSSM on Windows (NSSM must be on PATH, e.g. `winget install NSSM.NSSM`); start flags passed to install are baked into the service definition, and the service's `NAVIGATER_DB` is pinned to the same default path the interactive CLI uses. Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
 - Publish flow: bump root version → `npm publish` (requires the maintainer's npm login; name `navigater` is unclaimed as of 2026-12-16).
-- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.7`.
+- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.8`.
 
 ## Architecture facts
 
