@@ -47,19 +47,18 @@ export default function Requests() {
             Auth rejections (401) are not logged — they never reach a target.
           </p>
         </div>
-        <div>
+        <div className="btn-row">
           {['all', 'ok', 'failed'].map((f) => (
             <button
               key={f}
               className={`btn btn-sm ${filter === f ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ marginLeft: 6 }}
               onClick={() => setFilter(f)}
             >
               {f === 'all' ? 'All' : f === 'ok' ? 'OK' : 'Failed'}
             </button>
           ))}
-          <button className="btn btn-ghost btn-sm" style={{ marginLeft: 6 }} onClick={load}>Refresh</button>
-          <button className="btn btn-danger-ghost btn-sm" style={{ marginLeft: 6 }} disabled={clearing} onClick={clearLogs}>
+          <button className="btn btn-ghost btn-sm" onClick={load}>Refresh</button>
+          <button className="btn btn-danger-ghost btn-sm" disabled={clearing} onClick={clearLogs}>
             {clearing ? 'Clearing…' : 'Clear logs'}
           </button>
         </div>
@@ -83,14 +82,12 @@ export default function Requests() {
                   <td>{r.method}</td>
                   <td className="mono" title={r.path}>{r.path.length > 60 ? `${r.path.slice(0, 60)}…` : r.path}</td>
                   <td>
-                    <span className={`badge ${r.status < 400 ? 'badge-green' : 'badge-gray'}`}
-                          style={r.status >= 400 ? { background: '#fee2e2', color: 'var(--red)' } : undefined}>
+                    <span className={`badge ${r.status < 400 ? 'badge-green' : 'badge-red'}`}>
                       {r.status}
                     </span>
                   </td>
                   <td>
-                    <span className={`badge ${r.ok ? 'badge-green' : 'badge-gray'}`}
-                          style={!r.ok ? { background: '#fee2e2', color: 'var(--red)' } : undefined}>
+                    <span className={`badge ${r.ok ? 'badge-green' : 'badge-red'}`}>
                       {r.ok ? 'ok' : 'failed'}
                     </span>
                   </td>

@@ -93,12 +93,12 @@ export default function Services() {
             <label htmlFor="svc-desc">Description</label>
             <input id="svc-desc" value={form.description} onChange={(e) => set('description', e.target.value)} />
           </div>
-          <div className="field" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="field inline-row">
             <button type="button" className={`toggle ${form.enabled ? 'on' : ''}`}
                     onClick={() => set('enabled', !form.enabled)} aria-label="Enabled" />
-            <span className="muted" style={{ fontSize: 13.5 }}>Enabled</span>
+            <span className="muted fine">Enabled</span>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="btn-row">
             <button className="btn btn-primary" disabled={busy}>{form.id ? 'Save Changes' : 'Add Service'}</button>
             {form.id && (
               <button type="button" className="btn btn-ghost" onClick={() => setForm(EMPTY)}>Cancel</button>

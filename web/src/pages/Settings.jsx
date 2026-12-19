@@ -60,7 +60,7 @@ export default function SettingsPage() {
             </div>
           </div>
           {generalErr && <p className="err">{generalErr}</p>}
-          {generalMsg && <p className="muted" style={{ marginBottom: 8 }}>{generalMsg}</p>}
+          {generalMsg && <p className="msg">{generalMsg}</p>}
           <button className="btn btn-primary">Save</button>
         </form>
       </div>
@@ -86,12 +86,12 @@ export default function SettingsPage() {
             </div>
           </div>
           {pwErr && <p className="err">{pwErr}</p>}
-          {pwMsg && <p className="muted" style={{ marginBottom: 8 }}>{pwMsg}</p>}
+          {pwMsg && <p className="msg">{pwMsg}</p>}
           <button className="btn btn-primary">Change Password</button>
         </form>
       </div>
 
-      <p className="muted" style={{ fontSize: 12.5 }}>
+      <p className="muted fine">
         v2 may add rate limiting, IP allowlists, key expiration policies and more.
       </p>
     </div>
