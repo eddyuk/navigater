@@ -74,6 +74,15 @@ npm run test:mvp     # end-to-end check of the full rfp.md MVP flow
 
 First visit to `http://localhost:8080` shows the one-time setup screen; create the admin, add a service, create a key, then call `http://localhost:8080/v1/<service>/...` with `Authorization: Bearer ng-ak-…` or `X-API-Key`.
 
+## Calling services through the gateway
+
+Everything after `/v1/<service-name>` is forwarded to the service's target **as-is** — path, method, headers and body — so the target receives exactly the request you would have sent it directly. Two URL shapes, using an Ollama service named `ollama` (target `http://10.100.102.242:11434`):
+
+- **Ollama-native:** `POST http://localhost:8080/v1/ollama/api/chat` — the target receives `/api/chat`.
+- **OpenAI-compatible clients:** set the client's base URL to `http://localhost:8080/v1/ollama/v1`; the client's `/chat/completions` call then lands on the target's `/v1/chat/completions`.
+
+Ollama serves `/api/chat` and `/v1/chat/completions`, but *not* `/chat/completions` at the root — a client pointed at `…/v1/ollama` expecting OpenAI-style paths gets the target's own 404. Target responses (including errors) pass through untouched by design.
+
 ## Layout
 
 - `server/` — Express 5 API (CommonJS). SQLite via Node's built-in `node:sqlite` (no native deps). `db.js` schema, `auth.js` session/CSRF, `manage.js` admin API, `gateway.js` streaming proxy (`http-proxy-middleware`).
