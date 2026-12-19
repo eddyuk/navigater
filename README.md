@@ -46,6 +46,16 @@ nssm status navigater
 
 Linux installs a systemd unit at `/etc/systemd/system/navigater.service` (runs as root — the unit is deliberately simple: `Restart=on-failure`, no hardening). Windows uses [NSSM](https://nssm.cc) as the service wrapper; NSSM is not bundled (single-artifact policy) and must be on your PATH.
 
+Updating: on Windows, `npm install -g navigater` fails with `EBUSY` while the service runs the package — Windows locks a folder a running process has open. Stop it first, install, start it again:
+
+```bat
+nssm stop navigater
+npm install -g navigater
+nssm start navigater
+```
+
+On Linux, `sudo systemctl restart navigater` after the npm update.
+
 ## Quick start (from a repo checkout)
 
 ```bat
