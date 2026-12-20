@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -22,3 +22,13 @@ jobs:
       - run: npm ci
       - run: npm run test:mvp
       - run: npm publish
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(jq -r .version package.json)
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "release v$V already exists - skipping"
+          else
+            gh release create "v$V" --target "$GITHUB_SHA" --title "NaviGater $V" --generate-notes
+          fi
