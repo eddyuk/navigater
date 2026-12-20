@@ -3,6 +3,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { db, now, userCount, getSetting, setSetting } = require('./db');
+const { version } = require('../package.json');
 
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/;
 const MIN_PASSWORD = 8;
@@ -18,6 +19,7 @@ function authRouter() {
       username: req.session.username || null,
       csrf: req.session.username ? req.session.csrf : null,
       instanceName: getSetting('instance_name', 'NaviGater'),
+      version,
     });
   });
 

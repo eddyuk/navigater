@@ -7,6 +7,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { version: VERSION } = require('../package.json');
 
 // Windows SCM names are case-insensitive, so this matches a manually-created
 // "NaviGater" service too.
@@ -112,7 +113,7 @@ function win32Install(opts) {
   exec(nssm, ['set', NAME, 'AppRestartDelay', '3000']);
   exec(nssm, ['set', NAME, 'AppExit', 'Default', 'Restart']);
   exec(nssm, ['start', NAME]);
-  console.log(`NaviGater service installed and started (service name: ${NAME}).`);
+  console.log(`NaviGater v${VERSION} service installed and started (service name: ${NAME}).`);
   console.log(`Manage it:  nssm status|stop|restart|start ${NAME}`);
 }
 
@@ -167,7 +168,7 @@ WantedBy=multi-user.target
   const active = spawnSync('systemctl', ['is-active', '--quiet', NAME], { windowsHide: true }).status === 0;
   if (active) exec('systemctl', ['restart', NAME]);
   else exec('systemctl', ['enable', '--now', NAME]);
-  console.log(`NaviGater service installed and started (unit: ${NAME}.service).`);
+  console.log(`NaviGater v${VERSION} service installed and started (unit: ${NAME}.service).`);
   console.log(`Manage it:  systemctl status ${NAME}`);
 }
 

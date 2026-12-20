@@ -152,6 +152,7 @@ export default function App() {
           <span className="user-name">{state.username}</span>
           <button className="btn btn-ghost btn-sm" onClick={logout}>Sign out</button>
         </div>
+        {state.version ? <div className="sidebar-version">v{state.version}</div> : null}
       </aside>
       <main className="main">
         <div className="topbar">
