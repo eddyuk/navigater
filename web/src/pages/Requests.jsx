@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 export default function Requests() {
   const [rows, setRows] = useState([]);
   const [filter, setFilter] = useState('all'); // all | ok | failed
   const [error, setError] = useState(null);
   const [clearing, setClearing] = useState(false);
+  const [confirmDlg, setConfirmDlg] = useState(null); // { title, message, confirmLabel, onConfirm }
+  const closeConfirm = useCallback(() => setConfirmDlg(null), []);
 
   const load = useCallback(() => {
     api('GET', '/api/manage/requests?limit=200')
@@ -20,8 +23,17 @@ export default function Requests() {
     return () => clearInterval(timer);
   }, [load]);
 
-  async function clearLogs() {
-    if (!window.confirm('Delete ALL gateway request logs? This cannot be undone.')) return;
+  function askClearLogs() {
+    setConfirmDlg({
+      title: 'Clear request logs',
+      message: 'Delete ALL gateway request logs? This cannot be undone.',
+      confirmLabel: 'Clear logs',
+      onConfirm: doClearLogs,
+    });
+  }
+
+  async function doClearLogs() {
+    setConfirmDlg(null);
     setError(null);
     setClearing(true);
     try {
@@ -58,7 +70,7 @@ export default function Requests() {
             </button>
           ))}
           <button className="btn btn-ghost btn-sm" onClick={load}>Refresh</button>
-          <button className="btn btn-danger-ghost btn-sm" disabled={clearing} onClick={clearLogs}>
+          <button className="btn btn-danger-ghost btn-sm" disabled={clearing} onClick={askClearLogs}>
             {clearing ? 'Clearing…' : 'Clear logs'}
           </button>
         </div>
@@ -98,6 +110,17 @@ export default function Requests() {
           </table>
         )}
       </div>
+
+      {confirmDlg && (
+        <ConfirmDialog
+          open
+          title={confirmDlg.title}
+          message={confirmDlg.message}
+          confirmLabel={confirmDlg.confirmLabel}
+          onCancel={closeConfirm}
+          onConfirm={confirmDlg.onConfirm}
+        />
+      )}
     </div>
   );
 }

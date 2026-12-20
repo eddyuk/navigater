@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 // Copy with a fallback: navigator.clipboard only exists in secure contexts, so
 // the admin UI reached over plain HTTP on a LAN address (http://10.x.x.x:8420)
@@ -33,6 +34,8 @@ export default function Keys() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(null); // null | 'ok' | 'fail' — feedback for the Copy button
   const copyTimer = useRef(null);
+  const [confirmDlg, setConfirmDlg] = useState(null); // { title, message, confirmLabel, onConfirm }
+  const closeConfirm = useCallback(() => setConfirmDlg(null), []);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   async function copyKey(text) {
@@ -68,8 +71,17 @@ export default function Keys() {
     }
   }
 
-  async function rotate(key) {
-    if (!window.confirm(`Rotate "${key.name}"? The current key stops working immediately.`)) return;
+  function askRotate(key) {
+    setConfirmDlg({
+      title: 'Rotate API key',
+      message: `Rotate "${key.name}"? The current key stops working immediately.`,
+      confirmLabel: 'Rotate key',
+      onConfirm: () => doRotate(key),
+    });
+  }
+
+  async function doRotate(key) {
+    setConfirmDlg(null);
     setError(null);
     try {
       const res = await api('POST', `/api/manage/keys/${key.id}/rotate`);
@@ -90,8 +102,17 @@ export default function Keys() {
     }
   }
 
-  async function remove(key) {
-    if (!window.confirm(`Delete key "${key.name}" permanently?`)) return;
+  function askRemove(key) {
+    setConfirmDlg({
+      title: 'Delete API key',
+      message: `Delete key "${key.name}" permanently?`,
+      confirmLabel: 'Delete key',
+      onConfirm: () => doRemove(key),
+    });
+  }
+
+  async function doRemove(key) {
+    setConfirmDlg(null);
     setError(null);
     try {
       await api('DELETE', `/api/manage/keys/${key.id}`);
@@ -174,11 +195,11 @@ export default function Keys() {
                     </span>
                   </td>
                   <td className="actions">
-                    <button className="btn btn-ghost btn-sm" onClick={() => rotate(k)}>Rotate</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => askRotate(k)}>Rotate</button>
                     <button className="btn btn-ghost btn-sm" onClick={() => setEnabled(k, !k.enabled)}>
                       {k.enabled ? 'Disable' : 'Enable'}
                     </button>
-                    <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(k)}>Delete</button>
+                    <button className="btn btn-danger-ghost btn-sm" onClick={() => askRemove(k)}>Delete</button>
                   </td>
                 </tr>
               ))}
@@ -186,6 +207,17 @@ export default function Keys() {
           </table>
         )}
       </div>
+
+      {confirmDlg && (
+        <ConfirmDialog
+          open
+          title={confirmDlg.title}
+          message={confirmDlg.message}
+          confirmLabel={confirmDlg.confirmLabel}
+          onCancel={closeConfirm}
+          onConfirm={confirmDlg.onConfirm}
+        />
+      )}
     </div>
   );
 }

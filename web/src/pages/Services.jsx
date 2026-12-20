@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 const EMPTY = { id: null, name: '', target_url: '', description: '', enabled: true };
 
@@ -8,6 +9,8 @@ export default function Services() {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [confirmDlg, setConfirmDlg] = useState(null); // { title, message, confirmLabel, onConfirm }
+  const closeConfirm = useCallback(() => setConfirmDlg(null), []);
 
   const load = useCallback(() => {
     api('GET', '/api/manage/services').then(setServices).catch((e) => setError(e.message));
@@ -41,8 +44,17 @@ export default function Services() {
     }
   }
 
-  async function remove(id) {
-    if (!window.confirm('Delete this service and all of its API keys?')) return;
+  function askRemove(id) {
+    setConfirmDlg({
+      title: 'Delete service',
+      message: 'Delete this service and all of its API keys?',
+      confirmLabel: 'Delete service',
+      onConfirm: () => doRemove(id),
+    });
+  }
+
+  async function doRemove(id) {
+    setConfirmDlg(null);
     setError(null);
     try {
       await api('DELETE', `/api/manage/services/${id}`);
@@ -130,7 +142,7 @@ export default function Services() {
                   <td>{s.key_count}</td>
                   <td className="actions">
                     <button className="btn btn-ghost btn-sm" onClick={() => setForm({ ...EMPTY, ...s })}>Edit</button>
-                    <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(s.id)}>Delete</button>
+                    <button className="btn btn-danger-ghost btn-sm" onClick={() => askRemove(s.id)}>Delete</button>
                   </td>
                 </tr>
               ))}
@@ -138,6 +150,17 @@ export default function Services() {
           </table>
         )}
       </div>
+
+      {confirmDlg && (
+        <ConfirmDialog
+          open
+          title={confirmDlg.title}
+          message={confirmDlg.message}
+          confirmLabel={confirmDlg.confirmLabel}
+          onCancel={closeConfirm}
+          onConfirm={confirmDlg.onConfirm}
+        />
+      )}
     </div>
   );
 }

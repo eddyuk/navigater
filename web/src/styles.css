@@ -34,6 +34,8 @@
   --logo-grad: linear-gradient(135deg, #6366f1, #8b5cf6);
   --mesh-a: rgba(99, 102, 241, 0.13);
   --mesh-b: rgba(168, 85, 247, 0.10);
+  --overlay: rgba(15, 23, 42, 0.45);
+  --shadow-danger: 0 2px 8px rgba(220, 38, 38, 0.35);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -64,6 +66,8 @@
     --logo-grad: linear-gradient(135deg, #6366f1, #a855f7);
     --mesh-a: rgba(99, 102, 241, 0.10);
     --mesh-b: rgba(168, 85, 247, 0.08);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --shadow-danger: 0 2px 10px rgba(239, 68, 68, 0.4);
   }
 }
 
@@ -428,6 +432,42 @@ td.mono, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace
   .main { padding: 20px 16px; }
   .topbar h1 { font-size: 18px; }
 }
+
+/* ---------- Modal dialog (ConfirmDialog) ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: overlay-in 0.12s ease-out;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-2);
+  animation: modal-in 0.14s ease-out;
+}
+
+.modal h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 8px; }
+.modal-msg { color: var(--muted); font-size: 14px; margin-bottom: 20px; overflow-wrap: anywhere; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--shadow-danger); transform: translateY(-1px); }
+.btn-danger:active:not(:disabled) { transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
