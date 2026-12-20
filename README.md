@@ -1,5 +1,7 @@
 # NaviGater
 
+[![npm version](https://img.shields.io/npm/v/navigater.svg)](https://www.npmjs.com/package/navigater)
+
 Self-hosted gateway that exposes local HTTP services (Ollama, Open WebUI, Home Assistant, any HTTP service) at `/v1/{service-name}` behind API-key auth. See [`rfp.md`](rfp.md) for the full product spec and [`AGENTS.md`](AGENTS.md) for agent guidance.
 
 ## Install
