@@ -1,6 +1,6 @@
 {
   "name": "navigater",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Self-hosted gateway exposing local HTTP services at /v1/{service-name} behind API-key auth",
   "license": "MIT",
   "bin": {
