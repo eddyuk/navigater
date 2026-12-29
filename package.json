@@ -1,6 +1,6 @@
 {
   "name": "navigater",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "description": "Self-hosted gateway exposing local HTTP services at /v1/{service-name} behind API-key auth",
   "license": "MIT",
   "bin": {
@@ -18,7 +18,7 @@
     "bcryptjs": "^3.0.0",
     "express": "^5.0.0",
     "express-session": "^1.18.0",
-    "http-proxy-middleware": "^3.0.0"
+    "http-proxy-middleware": "^4.2.2"
   },
   "workspaces": [
     "server",
