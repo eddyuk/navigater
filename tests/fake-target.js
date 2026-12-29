@@ -8,7 +8,16 @@ function startTarget(port) {
 
     if (url.pathname === '/hello') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams) }));
+      // saw* flags let tests/mvp.js prove the gateway strips client auth headers
+      // (authorization / x-api-key / cookie) before proxying.
+      res.end(JSON.stringify({
+        method: req.method,
+        path: url.pathname,
+        query: Object.fromEntries(url.searchParams),
+        sawAuthorization: Boolean(req.headers.authorization),
+        sawApiKey: Boolean(req.headers['x-api-key']),
+        sawCookie: Boolean(req.headers.cookie),
+      }));
       return;
     }
 
