@@ -95,6 +95,14 @@ function createGateway() {
     // Capture the service id now: the proxy's pathRewrite drops the service-name
     // segment from req.url, so the log handlers cannot recover it from the URL later.
     req._ngServiceId = result.service.id;
+    // Security: these headers authenticate the caller to THIS server, never to
+    // the target. Forwarding them would leak the gateway API key — and the admin
+    // session cookie when the caller is a browser on the admin origin (cookies
+    // are not port-scoped in split mode) — to whatever service is configured.
+    // Report: Aldi Pranata (2026-12).
+    delete req.headers.authorization;
+    delete req.headers['x-api-key'];
+    delete req.headers.cookie;
     next();
   });
   router.use(proxy);

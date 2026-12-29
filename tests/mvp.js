@@ -126,6 +126,16 @@ async function waitForServer(timeoutMs = 20000) {
     r = await call('GET', '/v1/ollama/hello?a=1', undefined, { Authorization: `Bearer ${key}` });
     check('gateway Bearer auth passes through', r.status === 200 && r.data && r.data.path === '/hello', JSON.stringify(r.data));
 
+    // Security (report: Aldi Pranata, issue #29): the gateway must strip the
+    // caller's auth headers before proxying — the target must NOT see the API
+    // key or the admin session cookie (call() attaches the cookie automatically).
+    r = await call('GET', '/v1/ollama/hello?a=1', undefined, { Authorization: `Bearer ${key}`, 'X-API-Key': key });
+    check(
+      'gateway strips authorization/x-api-key/cookie before proxying',
+      r.status === 200 && r.data && r.data.sawAuthorization === false && r.data.sawApiKey === false && r.data.sawCookie === false,
+      JSON.stringify(r.data)
+    );
+
     // Split mode: the UI port does NOT carry gateway traffic — /v1 lives on the main port only.
     const uiGw = await fetch(`${UIBASE}/v1/ollama/hello?a=1`, { headers: { Authorization: `Bearer ${key}` } });
     check('UI port rejects /v1 in split mode (404)', uiGw.status === 404, `status=${uiGw.status}`);
