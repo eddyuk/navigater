@@ -8,11 +8,45 @@ permissions:
   contents: write
   id-token: write
   packages: write
+  security-events: read
 
 jobs:
+  codeql:
+    name: CodeQL scan (gate)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/autobuild@v4
+      - uses: github/codeql-action/analyze@v4
+
   publish:
+    needs: codeql
     runs-on: ubuntu-latest
     steps:
+      - name: Gate - fail if any open CodeQL alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            N=$(gh api "repos/$REPO/code-scanning/alerts?state=open&per_page=100" --jq 'length') || {
+              echo "::error::Could not query code scanning alerts - failing closed."
+              exit 1
+            }
+            if [ "$N" -gt 0 ]; then
+              echo "::error::Publish blocked: $N open CodeQL alert(s) - resolve under Security / Code scanning."
+              gh api "repos/$REPO/code-scanning/alerts?state=open&per_page=100" --jq '.[] | "- \(.rule.id) @ \(.most_recent_instance.ref)"' || true
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Gate passed: 0 open CodeQL alerts."
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
