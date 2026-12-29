@@ -28,7 +28,7 @@
 - Env: `PORT`, `NAVIGATER_DB`, `NAVIGATER_SECURE=1` (Secure cookies behind TLS).
 - `navigater [--port <n>] [--host <addr>] [--ui-port <n>] [--help]` — the published CLI (`bin` → `server/index.js`, shebang). Flags win over env; default bind is `127.0.0.1` (use `--host 0.0.0.0` for network access). Default port: `8420` when running from node_modules (installed), `8080` from a repo checkout; same detection picks the DB default (`%APPDATA%\navigater` or `~/navigater` when installed, repo `data/` otherwise). `--ui-port` splits the planes: the main port becomes gateway-only (anything but `/v1` gets a 404), while the UI port serves the SPA + setup + admin `/api` (session cookies are not port-scoped). `navigater service install|uninstall|status` (`server/service.js`) registers the platform service: systemd on Linux (needs root), NSSM on Windows (NSSM must be on PATH, e.g. `winget install NSSM.NSSM`); start flags passed to install are baked into the service definition, and the service's `NAVIGATER_DB` is pinned to the same default path the interactive CLI uses. Root `package.json` is the publishable artifact (`files`: server/, web/dist/, README.md; `prepublishOnly` builds the UI).
 - Publish flow: bump root version → merge to `main` → GitHub Actions (`.github/workflows/npm-publish.yml`) runs `npm ci` + `test:mvp` + `npm publish` via npm trusted publishing (OIDC — no NPM_TOKEN secret; the workflow upgrades the npm CLI in-place because trusted publishing needs ≥ 11.5.1 and Node 22 ships npm 10; `prepublishOnly` builds the UI). The bump-every-change rule is the dedupe guard: npm rejects a version that already exists. Manual `npm publish` (maintainer’s login) also works; `navigater` is claimed on npm. The same workflow also creates the matching GitHub release (tag `v<version>`, idempotent: skips when the tag exists) and publishes `@eddyuk/navigater` to GitHub Packages (npm.pkg.github.com) — GitHub forces the scope to equal the owner; the first publish creates the package private; flip it public once in package settings (UI-only — there is no API for visibility).
-- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.18`.
+- **Version rule:** every change bumps the root `package.json` version (patch — last digit). Current: `1.0.19`.
 
 ## Architecture facts
 
@@ -39,6 +39,7 @@
 - Frontend has no router library: `App.jsx` switches views on `/api/auth/status` (`initialized` → Setup, unauthenticated → Login, else admin shell).
 - Gateway request logs live in `request_logs`; surfaced via `GET /api/manage/requests` and the UI "Requests" page (auto-refreshes). Auth 401s are intentionally not logged.
 - `web/` uses plain CSS (`web/src/styles.css`), not Tailwind — deliberate to keep deps minimal.
+- Security scanners (2026-12-29, issue #31): `.github/dependabot.yml` (npm + github-actions, weekly — config on the default branch also enables Dependabot alerts) and `.github/workflows/codeql.yml` (CodeQL javascript-typescript; push/PR to main + weekly cron). Code-scanning findings land under the repo's Security tab.
 
 ## Product in one line
 

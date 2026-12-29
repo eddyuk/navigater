@@ -1,0 +1,12 @@
+# Dependabot: weekly update PRs for npm deps and Actions.
+# Config on the default branch also enables Dependabot security alerts.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
